@@ -38,6 +38,9 @@ The primary documentation source is gitbooks at [https://docs.dobb-e.com](https:
 ![paper_preview](https://github.com/notmahi/dobb-e/assets/3000253/0190c36b-da84-4b77-9979-762062c3b2b7)
 Get it from [ArXiv](https://arxiv.org/abs/2311.16098) or our [website](https://dobb-e.com/#paper).
 
+## License
+
+All components of Dobb·E—including the code, hardware designs, pretrained models (HPR), and the Homes of New York (HoNY) dataset—are released under the [MIT License](LICENSE).
 
 ## Citation
 If you find any of our work useful, please cite us!
