@@ -380,28 +380,22 @@ class DecordBatchSamplerUnderlying(torch.utils.data.BatchSampler):
         for i, subslice in enumerate(subslices):
             subslice_holder[subslice.trajectory_index % self._num_replicas].append(i)
 
-        subslice_holder = [np.array(x) for x in subslice_holder]
+        subslice_holder = [
+            np.asarray(indices, dtype=np.int64) for indices in subslice_holder
+        ]
         # We try to make things equal length as much as possible. But when that is not possible,
         # we default to merging things.
         indexes = []
         reached_end = False
-        last_insert = -1
         while not reached_end:
             for i in range(self._num_replicas):
-                last_insert = i
                 indexes.append(subslice_holder[i][: self._batch_size])
                 subslice_holder[i] = subslice_holder[i][self._batch_size :]
                 if reached_end := len(subslice_holder[i]) < self._batch_size:
                     break
 
         # Now combine whatever is left over and split that over the whole set.
-        subslice_holder = np.concatenate(subslice_holder)
-        insert_index = last_insert + 1
-        while len(subslice_holder) > 0 and insert_index < self._num_replicas:
-            indexes.append(subslice_holder[: self._batch_size])
-            subslice_holder = subslice_holder[self._batch_size :]
-            insert_index += 1
-            insert_index %= self._num_replicas
+        indexes.extend(subslice_holder)
         return np.concatenate(indexes)
 
     @property
